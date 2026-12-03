@@ -5285,7 +5285,7 @@
 		)
 		(uuid "1d814482-c12d-47f4-a0ee-0a2c98dbc226")
 	)
-	(label "ESP_TX"
+	(label "ESP_RX"
 		(at 182.88 96.52 180)
 		(effects
 			(font
@@ -5415,7 +5415,7 @@
 		)
 		(uuid "781e4df3-8045-4030-85ff-6d5b697f341c")
 	)
-	(label "ESP_RX"
+	(label "ESP_TX"
 		(at 154.94 99.06 0)
 		(effects
 			(font
