@@ -5894,7 +5894,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 68.58 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -6443,7 +6443,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 227.33 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -6523,7 +6523,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Arturito:D_A-405_P7.62mm_Horizontal"
+		(property "Footprint" "Diode_THT:D_A-405_P12.70mm_Horizontal"
 			(at 25.4 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -6936,7 +6936,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 54.61 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -7199,7 +7199,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 149.86 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -7279,7 +7279,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Arturito:D_A-405_P7.62mm_Horizontal"
+		(property "Footprint" "Diode_THT:D_A-405_P12.70mm_Horizontal"
 			(at 67.31 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -7361,7 +7361,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 76.2 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -7807,7 +7807,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 180.34 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -8443,7 +8443,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 254 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -8525,7 +8525,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 29.21 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -8938,7 +8938,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 76.2 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -9542,7 +9542,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 134.62 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -9624,7 +9624,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 237.49 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -10182,7 +10182,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Arturito:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+		(property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
 			(at 154.94 166.37 0)
 			(hide yes)
 			(show_name no)
