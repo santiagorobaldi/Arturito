@@ -1,0 +1,263 @@
+(footprint "D_A-405_P12.70mm_Horizontal"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Diode, A-405 series, Axial, Horizontal, pin pitch=12.7mm, length*diameter=5.2*2.7mm^2, http://www.diodes.com/_files/packages/A-405.pdf")
+	(tags "Diode A-405 series Axial Horizontal pin pitch 12.7mm  length 5.2mm diameter 2.7mm")
+	(property "Reference" "D2"
+		(at 6.35 -2.47 0)
+		(layer "F.SilkS")
+		(uuid "4a719f79-060e-491b-a45b-d78bbb464000")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "D_Schottky"
+		(at 6.35 2.47 0)
+		(layer "F.Fab")
+		(uuid "643d05e9-b05e-44f6-9939-56f7cf64baff")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a7681493-5099-493f-ae08-df4a9d7cbdd8")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "Schottky diode"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2e2b9797-a5ff-4a68-ae95-8e53ac5426f9")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "KiLib_Generator" "diode/THT"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "d7b84bf6-75b3-4dac-9e9f-e95b24c982ae")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property ki_fp_filters "TO-???* *_Diode_* *SingleDiode* D_*")
+	(sheetname "/")
+	(sheetfile "Shield.kicad_sch")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start 1.14 0)
+		(end 3.63 0)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "6e033651-932d-4604-8e52-e8ddb36c9e29")
+	)
+	(fp_line
+		(start 4.41 -1.47)
+		(end 4.41 1.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ddf6fcca-35d3-4903-b2fd-fc4f5683202e")
+	)
+	(fp_line
+		(start 4.53 -1.47)
+		(end 4.53 1.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "15196092-2e4d-4358-be51-4ce5bb7ddd6d")
+	)
+	(fp_line
+		(start 4.65 -1.47)
+		(end 4.65 1.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "bc820d8b-e38e-4aec-87d6-fa43e89b0084")
+	)
+	(fp_line
+		(start 11.56 0)
+		(end 9.07 0)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "f08581a3-f458-4a64-87f6-5c203ddb4089")
+	)
+	(fp_rect
+		(start 3.63 -1.47)
+		(end 9.07 1.47)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "2c459a40-09fe-47d9-b893-bead3d78d841")
+	)
+	(fp_rect
+		(start -1.15 -1.6)
+		(end 13.85 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "bbf4363f-6020-4440-b54b-aee13ea6ddae")
+	)
+	(fp_line
+		(start 0 0)
+		(end 3.75 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "9ea92fc8-69ea-4aa5-9230-2e5c962d05e9")
+	)
+	(fp_line
+		(start 4.43 -1.35)
+		(end 4.43 1.35)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "8fed682a-940f-4fb5-b7d7-8653ddc98f1a")
+	)
+	(fp_line
+		(start 4.53 -1.35)
+		(end 4.53 1.35)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "fb3abe3f-8603-4078-8ed1-bf0c0d2a5133")
+	)
+	(fp_line
+		(start 4.63 -1.35)
+		(end 4.63 1.35)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "3c405537-45d8-40f8-bb8e-618963243871")
+	)
+	(fp_line
+		(start 12.7 0)
+		(end 8.95 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "07212328-1a7f-430e-ab6e-79e82ca8e3b6")
+	)
+	(fp_rect
+		(start 3.75 -1.35)
+		(end 8.95 1.35)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "092e04fc-79d2-4006-a6f4-b17a56d158cd")
+	)
+	(fp_text user "K"
+		(at 0 -1.9 0)
+		(layer "F.SilkS")
+		(uuid "231a880c-dd13-439d-901e-de6f6eba77d6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "K"
+		(at 0 -1.9 0)
+		(layer "F.Fab")
+		(uuid "c39dfffa-0379-4b7b-83c8-346d99da5ae2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "${REFERENCE}"
+		(at 6.74 0 0)
+		(layer "F.Fab")
+		(uuid "f3dbf6a5-e05b-4176-bfbe-35fc961244dc")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole oval
+		(at 0 0)
+		(size 2.6 2.6)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a5166fb7-c7c1-4e3f-8be6-e9a8d9005320")
+	)
+	(pad "2" thru_hole oval
+		(at 12.7 0)
+		(size 2.6 2.6)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "82f27744-6b7f-4361-ae2b-8210593508c4")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Diode_THT.3dshapes/D_A-405_P12.70mm_Horizontal.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

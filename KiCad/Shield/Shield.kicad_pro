@@ -40,7 +40,7 @@
         "other_text_upright": false,
         "pads": {
           "drill": 0.8,
-          "height": 2.5,
+          "height": 2.0,
           "width": 2.5
         },
         "silk_line_width": 0.1,
@@ -178,7 +178,6 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
-          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -190,7 +189,6 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
-          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -202,7 +200,6 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
-          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -534,8 +531,8 @@
     "meta": {
       "version": 5
     },
-    "net_colors": {},
-    "netclass_assignments": {},
+    "net_colors": null,
+    "netclass_assignments": null,
     "netclass_patterns": []
   },
   "pcbnew": {
@@ -679,7 +676,7 @@
         "uuid": "5cc37e52-9cad-490f-9ed1-04d4ff264832"
       }
     ],
-    "used_designators": "#FLG1-4,#PWR1-12,#PWR17-20,#PWR24-31,C1,C3-4,C6-9,D1-2,J1-23,R1-2,U6",
+    "used_designators": "#FLG1-4,J1-23,R1-2,#PWR1-12,#PWR17-20,#PWR24-31,D1-2,C1,C3-4,C6-9,U6",
     "variants": []
   },
   "sheets": [
