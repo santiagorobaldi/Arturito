@@ -78,12 +78,12 @@ Queda entonces la función de transferencia a lazo abierto
 Al cerrar el lazo, la función de transferencia a lazo cerrado queda
 
 \[LC(s) = \frac{LA(s)}{1+LA(s)H(s)} = \frac{\frac{K_pK}{s\tau_{la}}}{1+\frac{K_pK}{s\tau_{la}}1}\] 
-\[LC(s) = \frac{1}{\frac{1}{K_pK}s+1} = \frac{1}{\tau_{lc}s+1}\]
+\[LC(s) = \frac{1}{\frac{\tau_{la}}{K_pK}s+1} = \frac{1}{\tau_{lc}s+1}\]
 
 Donde $\tau_{;c}$ es la constante de tiempo a lazo cerrado. Siendo que depende del valor de la constante $K_p$, nos da un grado de libertad para definir el tiempo de respuesta que queremos que tenga el lazo cerrado de control.
 
-\[\tau(K_p) = \frac{1}{K_pK}\]
-\[K_i(K_p) = \frac{K_p}{\tau}\]
+\[K_p(\tau_{lc}) = \frac{\tau_{la}}{K\tau_{lc}}\]
+\[K_i(K_p) = \frac{K_p}{\tau_{la}}\]
 
 \paragraph{Desaturación proporcional}~\\
 Se define $\omega_{max}$ como la velocidad angular máxima que admite cada rueda, se establece al $85\%$ de la velocidad angular máxima alcanzable por los motores bajo la condición de tensión mínima operativa de la batería ($V_{bat min}$). Este margen del 15\% permite a los controladores PI combatir perturbaciones sin saturar el ciclo de trabajo del PWM.

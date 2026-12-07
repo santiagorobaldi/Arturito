@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-const float R = 2.2f; // Radio de rueda en metros (44mm / 2) en cm
+const float R = 2.2f; // Radio de rueda (44mm / 2) en cm
 const float L = 5.0f; // Semieje / distancia al centro en cm
 
 typedef struct {
