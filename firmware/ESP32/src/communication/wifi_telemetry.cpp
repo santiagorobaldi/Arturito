@@ -44,3 +44,8 @@ bool wifi_telemetry_send_line(const char *line)
     }
     return true;
 }
+
+int wifi_telemetry_read_byte(void)
+{
+    return client.connected() && client.available() ? client.read() : -1;
+}

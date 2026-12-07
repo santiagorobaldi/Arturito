@@ -1,8 +1,5 @@
-
 #include "comunicacion.h"
 #include "hal_telemetry.h"
-
-#include <stddef.h>
 
 bool comunicacion_inicializar(void)
 {
@@ -11,9 +8,10 @@ bool comunicacion_inicializar(void)
 
 bool comunicacion_enviar(const char *mensaje)
 {
-    if (mensaje == NULL) {
-        return false;
-    }
-
     return hal_telemetry_send_line(mensaje);
+}
+
+bool comunicacion_recibir(char *mensaje, size_t capacidad)
+{
+    return hal_telemetry_receive_line(mensaje, capacidad);
 }

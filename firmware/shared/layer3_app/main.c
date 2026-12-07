@@ -1,19 +1,28 @@
 #include "main.h"
 #include "comunicacion.h"
+#include "protocolo.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "message_buffer.h"
+#include <string.h>
 
 static MessageBufferHandle_t buffer_tx;
+static MessageBufferHandle_t buffer_rx;
 
 static void tarea_supervisora(void *parametro)
 {
-    const char mensaje[] = "ESTADO,PRUEBA";
+    const char estado[] = "ESTADO,PRUEBA";
+    const char respuesta[] = "test";
+    char comando[241];
     TickType_t ultimo_despertar = xTaskGetTickCount();
     (void)parametro;
 
     for (;;) {
-        (void)xMessageBufferSend(buffer_tx, mensaje, sizeof(mensaje), 0);
+        size_t longitud = xMessageBufferReceive(buffer_rx, comando, sizeof(comando), 0);
+        if (longitud > 0 && protocolo_es_test(comando)) {
+            (void)xMessageBufferSend(buffer_tx, respuesta, sizeof(respuesta), 0);
+        }
+        (void)xMessageBufferSend(buffer_tx, estado, sizeof(estado), 0);
         vTaskDelayUntil(&ultimo_despertar, pdMS_TO_TICKS(250));
     }
 }
@@ -21,10 +30,14 @@ static void tarea_supervisora(void *parametro)
 static void tarea_telemetria(void *parametro)
 {
     char mensaje[241];
+    (void)parametro;
 
     for (;;) {
+        while (comunicacion_recibir(mensaje, sizeof(mensaje))) {
+            (void)xMessageBufferSend(buffer_rx, mensaje, strlen(mensaje) + 1U, 0);
+        }
         size_t longitud = xMessageBufferReceive(
-            (MessageBufferHandle_t)parametro, mensaje, sizeof(mensaje), portMAX_DELAY
+            buffer_tx, mensaje, sizeof(mensaje), pdMS_TO_TICKS(1)
         );
         if (longitud > 0 && mensaje[longitud - 1] == '\0') {
             (void)comunicacion_enviar(mensaje);
@@ -37,10 +50,11 @@ void app_init(void)
     if (!comunicacion_inicializar()) return;
 
     buffer_tx = xMessageBufferCreate(1024);
-    if (buffer_tx == NULL) return;
+    buffer_rx = xMessageBufferCreate(512);
+    if (buffer_tx == NULL || buffer_rx == NULL) return;
 
     if (xTaskCreate(tarea_supervisora, "supervisora", 256, NULL, 2, NULL) != pdPASS) return;
-    if (xTaskCreate(tarea_telemetria, "telemetria", 256, buffer_tx, 1, NULL) != pdPASS) return;
+    if (xTaskCreate(tarea_telemetria, "telemetria", 256, NULL, 1, NULL) != pdPASS) return;
 
     vTaskStartScheduler();
 }

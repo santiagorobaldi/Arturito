@@ -24,6 +24,12 @@ void app_update(void)
         return;
     }
     wifi_telemetry_poll();
+
+    int byte;
+    while ((byte = wifi_telemetry_read_byte()) >= 0) {
+        source_uart.write((uint8_t)byte);
+    }
+
     while (source_uart.available()) {
         const char byte = (char)source_uart.read();
         if (byte == '\n') {
