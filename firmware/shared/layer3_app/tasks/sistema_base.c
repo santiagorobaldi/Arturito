@@ -5,10 +5,6 @@
 #include <string.h>
 
 #define Q_SUP_LONGITUD      4U
-// Cada mensaje en MessageBuffer ocupa (longitud + sizeof(size_t)) bytes.
-// 256 bytes permite almacenar al menos un paquete completo de 241 bytes + cabecera interna.
-#define MB_TX_TAMANO_BYTES  256U
-#define MB_RX_TAMANO_BYTES  256U
 
 static Sup_params_t sup_params = {0};
 static Tel_params_t tel_params = {0};
@@ -23,7 +19,7 @@ bool sistema_base_init(void)
     sup_params.mb_tx = xMessageBufferCreate(MB_TX_TIMES_MSG_LEN*SUP_MSG_MAX_LEN);
     sup_params.mb_rx = xMessageBufferCreate(MB_RX_TIMES_MSG_LEN*SUP_MSG_MAX_LEN);
 
-    if (sup_params.q_entrada == NULL || sup_params.mb_tel_tx == NULL || sup_params.mb_tel_rx == NULL) {
+    if (sup_params.q_entrada == NULL || sup_params.mb_tx == NULL || sup_params.mb_rx == NULL) {
         return false;
     }
 
@@ -39,7 +35,7 @@ bool sistema_base_init(void)
         NULL
     );
 
-    // Stack dimensionado para alojar char mensaje[241] + contexto de llamada
+    
     BaseType_t ok_tel = xTaskCreate(
         vTaskTelemetria,
         "Telemetria",

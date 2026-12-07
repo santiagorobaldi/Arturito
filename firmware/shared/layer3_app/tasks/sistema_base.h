@@ -13,7 +13,7 @@
 #define CMD_MODO_RUN    (1UL << 1)
 #define CMD_SHUTDOWN    (1UL << 2)
 
-#define SUP_MSG_MAX_LEN 64
+#define SUP_MSG_MAX_LEN 128
 
 #define MB_RX_TIMES_MSG_LEN 4
 #define MB_TX_TIMES_MSG_LEN 4

@@ -1,17 +1,79 @@
+#include "sistema_base.h"
+#include "FreeRTOS.h"
+#include "driver_encoder.h"
+#include "task.h"
+#include <string.h>
+#include <stdio.h>
 
 
-
-
-void taskTestEncoder(params)
+void taskTestEncoder(void *params)
 {
-    q_supervisora = *params;
+    float enc_izq = -99;
+    float enc_der = -99;
+    TickType_t ultimaActivacion = xTaskGetTickCount();
+    if (encoder_init(ENC_DER)){
+        supervisora_log("Error init ENC_DER");
+    }
+    if (encoder_init(ENC_IZQ)){
+        supervisora_log("Error init ENC_IZQ");
+    }
+    
+    uint8_t cantError = 0;
+    uint8_t antError = 0;
+    uint8_t errorIzq = 0;
+    uint8_t errorDer = 0;
+    char linea[128];
+
+    while (1){
+        errorIzq = 0;
+        errorDer = 0;
+        if (encoder_get_angle_rad(ENC_IZQ, &enc_izq)){
+            encoder_get_error(ENC_IZQ, linea, 128);
+            supervisora_log(linea);
+            cantError++;
+            errorIzq = 1;
+        }
+        if (encoder_get_angle_rad(ENC_DER, &enc_der)){
+            encoder_get_error(ENC_DER, linea, 128);
+            supervisora_log(linea);
+            cantError++;
+            errorDer = 1;
+        }
+        if (antError < cantError){
+            snprintf(linea, sizeof(linea), "Lectura Encoder: Hubo %d errores", cantError);
+            supervisora_log(linea);
+            antError = cantError;    
+        }
+        
+        if (errorIzq == 0) {
+            snprintf(linea, sizeof(linea), "Lectura Encoder: Izq= %.1f", enc_izq);
+            supervisora_log(linea);
+        }
+        if (errorDer == 0){
+            snprintf(linea, sizeof(linea), "Lectura Encoder: Der= %.1f", enc_der);
+            supervisora_log(linea);
+        }    
+        vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
+    }
 }
 
-void init()
+void app_init(void)
 {
-    sistema_base_init();
+    sistema__base_init();
+    BaseType_t ok_encoder = xTaskCreate(
+        taskTestEncoder,
+        "Test Encoder",
+        256,
+        NULL,
+        1,
+        NULL
+    );
 
-    q_entrada();
+}
 
-    taskCreate(taskTestEncoder,QueuHandler_t q_entrada);
+void app_update(void)
+{
+#ifdef BOARD_ESP32
+    vTaskDelay(pdMS_TO_TICKS(100));
+#endif
 }

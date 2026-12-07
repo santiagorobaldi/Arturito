@@ -8,8 +8,6 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <math.h>
-#include "FreeRTOS.h"
-#include "task.h"
 #include "stream_buffer.h"
 #include "sistema_base.h"
 
