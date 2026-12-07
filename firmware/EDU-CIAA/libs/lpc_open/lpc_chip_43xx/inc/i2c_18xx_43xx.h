@@ -114,7 +114,7 @@ typedef enum {
 	I2C_STATUS_BUSERR,	/**< Bus error in I2C transfer */
 	I2C_STATUS_BUSY,	/**< I2C is busy doing transfer */
 	I2C_STATUS_SLAVENAK,/**< NAK received after SLA+W or SLA+R */
-	I2C_STATUS_TIMEOUT,
+	I2C_STATUS_TIMEOUT, /**< Deadline expired; reset and reinitialize before reuse. */
 } I2C_STATUS_T;
 
 /**
@@ -217,9 +217,18 @@ uint32_t Chip_I2C_GetClockRate(I2C_ID_T id);
  */
 int Chip_I2C_MasterTransfer(I2C_ID_T id, I2C_XFER_T *xfer);
 
-/* Exclusive, master-only polling. Reset the peripheral after either timeout. */
-I2C_STATUS_T Chip_I2C_MasterTransferTimed(I2C_ID_T id, I2C_XFER_T *xfer,
-										uint32_t (*now_us)(void), uint32_t timeout_us);
+/**
+ * Configure a deadline for exclusive master-only polling transfers.
+ * Select Chip_I2C_EventHandlerPolling first, with no active transfer/slave.
+ * now_us must be a running, free-running uint32_t microsecond clock.
+ * timeout_us == 0 disables the deadline, preserving the original behavior.
+ * Returns 1 on success, 0 for invalid arguments or unsupported/active use.
+ * Do not change mode/handler or access the same controller concurrently.
+ * The deadline covers WAIT and STOP, not custom LOCK/UNLOCK handlers.
+ * TIMEOUT disables the controller; reset and reinitialize it before reuse.
+ */
+int Chip_I2C_SetMasterTimeout(I2C_ID_T id,
+							uint32_t (*now_us)(void), uint32_t timeout_us);
 
 /**
  * @brief	Transmit data to I2C slave using I2C Master mode

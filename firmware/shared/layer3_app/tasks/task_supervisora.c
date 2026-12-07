@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #include "task.h"
 #include "FreeRTOS.h"
 #include <string.h>
@@ -195,4 +196,10 @@ void taskSupervisora(void *pvParameters)
         mef_periodico(&mef, p);// Actualizar
 
     }
+=======
+
+void taskSupersivosrasar(pvParaemetesda)
+{
+    geticktica
+>>>>>>> b85958b7150e2aac0e5e22b051e648e96c74b656
 }
