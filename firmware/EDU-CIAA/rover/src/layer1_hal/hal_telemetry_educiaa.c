@@ -16,7 +16,8 @@ void hal_telemetry_update(void)
 
 bool hal_telemetry_send_line(const char *line)
 {
-    if (line == NULL) {
+    if (line == NULL)
+    {
         return false;
     }
     uartWriteString(BOARD_TELEMETRY_UART, line);
@@ -31,9 +32,12 @@ bool hal_telemetry_receive_line(char *line, size_t capacity)
     static bool descartando;
     uint8_t byte;
 
-    while (uartReadByte(BOARD_TELEMETRY_UART, &byte)) {
-        if (byte == '\n') {
-            if (!descartando && longitud > 0 && longitud < capacity) {
+    while (uartReadByte(BOARD_TELEMETRY_UART, &byte))
+    {
+        if (byte == '\n')
+        {
+            if (!descartando && longitud > 0 && longitud < capacity)
+            {
                 recibidos[longitud] = '\0';
                 memcpy(line, recibidos, longitud + 1U);
                 longitud = 0;
@@ -41,10 +45,15 @@ bool hal_telemetry_receive_line(char *line, size_t capacity)
             }
             longitud = 0;
             descartando = false;
-        } else if (byte != '\r' && !descartando) {
-            if (longitud < sizeof(recibidos) - 1U) {
+        }
+        else if (byte != '\r' && !descartando)
+        {
+            if (longitud < sizeof(recibidos) - 1U)
+            {
                 recibidos[longitud++] = (char)byte;
-            } else {
+            }
+            else
+            {
                 descartando = true;
             }
         }

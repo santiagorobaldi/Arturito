@@ -83,8 +83,8 @@ static const uartLpcInit_t lpcUarts[] = {
    { LPC_USART2, { 7, 1, FUNC6 }, { 7, 2, FUNC6 }, USART2_IRQn }, // 3
    // UART_ENET
    { LPC_USART2, { 1,15, FUNC1 }, { 1,16, FUNC1 }, USART2_IRQn }, // 4
-   // UART_232
-   { LPC_USART3, { 2, 3, FUNC2 }, { 2, 4, FUNC2 }, USART3_IRQn }  // 5
+   // UART_232 (TFIL1 = U3_TXD, TFIL2 = U3_RXD)
+   { LPC_USART3, { 4, 1, FUNC6 }, { 4, 2, FUNC6 }, USART3_IRQn }  // 5
 };
 
 static const lpc4337ScuPin_t lpcUart485DirPin = {
