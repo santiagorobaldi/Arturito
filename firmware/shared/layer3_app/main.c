@@ -1,9 +1,19 @@
 #include "main.h"
 #include "comunicacion.h"
 #include "protocolo.h"
+
+#ifdef BOARD_ESP32
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/message_buffer.h"
+#define PILA_TAREA 4096U  /* ESP-IDF: bytes */
+#else
 #include "FreeRTOS.h"
 #include "task.h"
 #include "message_buffer.h"
+#define PILA_TAREA 256U   /* EDU-CIAA: palabras de 32 bits */
+#endif
+
 #include <string.h>
 
 static MessageBufferHandle_t buffer_tx;
@@ -37,7 +47,7 @@ static void tarea_telemetria(void *parametro)
             (void)xMessageBufferSend(buffer_rx, mensaje, strlen(mensaje) + 1U, 0);
         }
         size_t longitud = xMessageBufferReceive(
-            buffer_tx, mensaje, sizeof(mensaje), pdMS_TO_TICKS(1)
+            buffer_tx, mensaje, sizeof(mensaje), 1
         );
         if (longitud > 0 && mensaje[longitud - 1] == '\0') {
             (void)comunicacion_enviar(mensaje);
@@ -53,12 +63,13 @@ void app_init(void)
     buffer_rx = xMessageBufferCreate(512);
     if (buffer_tx == NULL || buffer_rx == NULL) return;
 
-    if (xTaskCreate(tarea_supervisora, "supervisora", 256, NULL, 2, NULL) != pdPASS) return;
-    if (xTaskCreate(tarea_telemetria, "telemetria", 256, NULL, 1, NULL) != pdPASS) return;
-
-    vTaskStartScheduler();
+    if (xTaskCreate(tarea_supervisora, "supervisora", PILA_TAREA, NULL, 2, NULL) != pdPASS) return;
+    if (xTaskCreate(tarea_telemetria, "telemetria", PILA_TAREA, NULL, 1, NULL) != pdPASS) return;
 }
 
 void app_update(void)
 {
+#ifdef BOARD_ESP32
+    vTaskDelay(pdMS_TO_TICKS(100));
+#endif
 }
