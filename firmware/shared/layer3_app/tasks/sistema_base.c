@@ -1,11 +1,14 @@
 #include "sistema_base.h"
 #include "task_supervisora.c"
 #include "task_telemetria.c"
+#include "comunicacion.h"
 #include <string.h>
 
 #define Q_SUP_LONGITUD      4U
-#define SB_TX_TAMANO_BYTES  128U
-#define SB_RX_TAMANO_BYTES  48U
+// Cada mensaje en MessageBuffer ocupa (longitud + sizeof(size_t)) bytes.
+// 256 bytes permite almacenar al menos un paquete completo de 241 bytes + cabecera interna.
+#define MB_TX_TAMANO_BYTES  256U
+#define MB_RX_TAMANO_BYTES  256U
 
 static Sup_params_t sup_params = {0};
 static Tel_params_t tel_params = {0};
@@ -17,31 +20,32 @@ bool sistema_base_init(void)
     }
 
     sup_params.q_entrada = xQueueCreate(Q_SUP_LONGITUD, sizeof(Sup_msg_t));
-    sup_params.sb_tx = xStreamBufferCreate(SB_TX_TAMANO_BYTES, 1);
-    sup_params.sb_rx = xStreamBufferCreate(SB_RX_TAMANO_BYTES, 1);
+    sup_params.mb_tx = xMessageBufferCreate(MB_TX_TIMES_MSG_LEN*SUP_MSG_MAX_LEN);
+    sup_params.mb_rx = xMessageBufferCreate(MB_RX_TIMES_MSG_LEN*SUP_MSG_MAX_LEN);
 
-    if (sup_params.q_entrada == NULL || sup_params.sb_tx == NULL || sup_params.sb_rx == NULL) {
+    if (sup_params.q_entrada == NULL || sup_params.mb_tel_tx == NULL || sup_params.mb_tel_rx == NULL) {
         return false;
     }
 
-    tel_params.sb_tx = sup_params.sb_tx;
-    tel_params.sb_rx = sup_params.sb_rx;
+    tel_params.mb_tx = sup_params.mb_tx;
+    tel_params.mb_rx = sup_params.mb_rx;
 
     BaseType_t ok_sup = xTaskCreate(
         vTaskSupervisora,
         "Supervisora",
-        192,            // Words de stack (ajustar según uso real)
+        256,
         &sup_params,
-        2,              // Prioridad 2
+        2,
         NULL
     );
 
+    // Stack dimensionado para alojar char mensaje[241] + contexto de llamada
     BaseType_t ok_tel = xTaskCreate(
         vTaskTelemetria,
         "Telemetria",
-        160,
+        256,
         &tel_params,
-        1,              // Prioridad 1
+        1,
         NULL
     );
 
@@ -58,12 +62,11 @@ void supervisora_log(const char *str)
 {
     if (str == NULL || sup_params.q_entrada == NULL) return;
 
-    Sup_msg_t msg;
+    Sup_msg_t msg = {0};
     msg.tipo = MSG_LOG_STR;
-    strncpy(msg.payload.texto, str, SUP_MSG_MAX_LEN - 1);
-    msg.payload.texto[SUP_MSG_MAX_LEN - 1] = '\0';
+    strncpy(msg.payload.texto, str, SUP_MSG_MAX_LEN - 1U);
+    msg.payload.texto[SUP_MSG_MAX_LEN - 1U] = '\0';
 
-    // Timeout 0 para no bloquear nunca a tareas de alta prioridad (como taskRapida)
     xQueueSend(sup_params.q_entrada, &msg, 0);
 }
 
