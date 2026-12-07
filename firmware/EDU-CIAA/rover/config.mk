@@ -19,7 +19,7 @@ INCLUDES += -I../shared/layer3_app/localization
 INCLUDES += -I../shared/layer3_app/sensing
 INCLUDES += -I../shared/layer3_app/telemtry
 
-ifneq ($(APP_MODE),freertos_test)
+ifeq ($(filter freertos_test freertos_telemetria_test,$(APP_MODE)),)
 SRC += ../shared/layer3_app/telemtry/telemetry_app.c
 endif
 
@@ -30,6 +30,16 @@ FREERTOS_HEAP_TYPE=none
 # evita reutilizar sAPI compilada sin USE_FREERTOS al cambiar de modo.
 override OUT = $(PROGRAM_PATH_AND_NAME)/out/freertos_test
 SRC += ../shared/test/freertos/test_app.c
+else ifeq ($(APP_MODE),freertos_telemetria_test)
+USE_FREERTOS=y
+FREERTOS_HEAP_TYPE=none
+# Mantener separados los objetos entre los dos modos FreeRTOS.
+override OUT = $(PROGRAM_PATH_AND_NAME)/out/freertos_telemetria_test
+INCLUDES += -I../shared/layer3_app/telemetria
+SRC += ../shared/test/freertos/telemetria_test_app.c
+SRC += ../shared/layer3_app/telemetria/tarea_telemetria.c
+SRC += ../shared/layer3_app/telemetria/comunicacion.c
+SRC += rover/src/layer1_hal/hal_telemetry_educiaa.c
 else ifeq ($(APP_MODE),clock_test)
 INCLUDES += -I../shared/test/hal_time
 SRC += ../shared/test/hal_time/test_app.c

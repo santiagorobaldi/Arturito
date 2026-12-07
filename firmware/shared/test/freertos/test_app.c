@@ -1,69 +1,88 @@
 #include "main.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "message_buffer.h"
 #include "sapi.h"
 
-/* Memoria propia de cada tarea; el proveedor existente aporta la de Idle. */
-#define TEST_STACK_WORDS 256U
-static StaticTask_t task_100ms_tcb;
-static StaticTask_t task_500ms_tcb;
-static StackType_t task_100ms_stack[TEST_STACK_WORDS];
-static StackType_t task_500ms_stack[TEST_STACK_WORDS];
+#define CAPACIDAD_BUFFER_TX 1024U
+#define PILA_TAREA 256U
 
-static void task_100ms(void *parameter)
+static uint8_t memoria_buffer_tx[CAPACIDAD_BUFFER_TX + 1U];
+static StaticMessageBuffer_t control_buffer_tx;
+static MessageBufferHandle_t buffer_tx;
+
+static StaticTask_t control_supervisora;
+static StaticTask_t control_telemetria;
+static StackType_t pila_supervisora[PILA_TAREA];
+static StackType_t pila_telemetria[PILA_TAREA];
+
+/* Simula a la supervisora: publica un mensaje cada 250 ms. */
+static void tarea_supervisora(void *parametro)
 {
-    TickType_t last_wake = xTaskGetTickCount();
-    (void)parameter;
+    const char mensaje[] = "ESTADO,PRUEBA";
+    TickType_t ultimo_despertar = xTaskGetTickCount();
+    (void)parametro;
 
     for (;;) {
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(100));
-        gpioToggle(LED1);
+        (void)xMessageBufferSend(buffer_tx, mensaje, sizeof(mensaje), 0U);
+        vTaskDelayUntil(&ultimo_despertar, pdMS_TO_TICKS(250));
     }
 }
 
-static void task_500ms(void *parameter)
+/* Por ahora solo comprueba que llegan mensajes completos. */
+static void tarea_telemetria(void *parametro)
 {
-    TickType_t last_wake = xTaskGetTickCount();
-    (void)parameter;
+    MessageBufferHandle_t buffer = (MessageBufferHandle_t)parametro;
+    char mensaje[241];
 
     for (;;) {
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
-        gpioToggle(LED2);
+        size_t longitud = xMessageBufferReceive(
+            buffer, mensaje, sizeof(mensaje), portMAX_DELAY
+        );
+
+        if (longitud > 0U && mensaje[longitud - 1U] == '\0') {
+            gpioToggle(LED1);
+        }
     }
 }
 
 void app_init(void)
 {
-    TaskHandle_t task_100ms_handle;
-    TaskHandle_t task_500ms_handle;
-
     gpioWrite(LED1, OFF);
-    gpioWrite(LED2, OFF);
 
-    task_100ms_handle = xTaskCreateStatic(task_100ms, "test_100ms",
-        TEST_STACK_WORDS, NULL, 1, task_100ms_stack, &task_100ms_tcb);
-    configASSERT(task_100ms_handle != NULL);
+    buffer_tx = xMessageBufferCreateStatic(
+        CAPACIDAD_BUFFER_TX, memoria_buffer_tx, &control_buffer_tx
+    );
+    configASSERT(buffer_tx != NULL);
 
-    task_500ms_handle = xTaskCreateStatic(task_500ms, "test_500ms",
-        TEST_STACK_WORDS, NULL, 1, task_500ms_stack, &task_500ms_tcb);
-    configASSERT(task_500ms_handle != NULL);
+    TaskHandle_t supervisora = xTaskCreateStatic(
+        tarea_supervisora, "supervisora", PILA_TAREA, NULL, 2,
+        pila_supervisora, &control_supervisora
+    );
+    configASSERT(supervisora != NULL);
+
+    TaskHandle_t telemetria = xTaskCreateStatic(
+        tarea_telemetria, "telemetria", PILA_TAREA, buffer_tx, 1,
+        pila_telemetria, &control_telemetria
+    );
+    configASSERT(telemetria != NULL);
 
     vTaskStartScheduler();
 
-    /* Si retorna, no permitir que entry_educiaa.c llegue a app_update(). */
-    taskDISABLE_INTERRUPTS();
+    /* El scheduler no deberia retornar. */
+    configASSERT(0);
     for (;;) {}
 }
 
 void app_update(void)
 {
-    /* Solo satisface la interfaz comun; app_init() nunca debe retornar. */
+    /* app_init() inicia FreeRTOS y no retorna. */
     configASSERT(0);
 }
 
-void vApplicationStackOverflowHook(TaskHandle_t task, char *task_name)
+void vApplicationStackOverflowHook(TaskHandle_t tarea, char *nombre)
 {
-    (void)task;
-    (void)task_name;
+    (void)tarea;
+    (void)nombre;
     configASSERT(0);
 }
