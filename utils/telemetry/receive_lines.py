@@ -5,7 +5,7 @@ import threading
 
 
 def recibir(conexion):
-    with conexion.makefile("r", encoding="utf-8") as stream:
+    with conexion.makefile("r", encoding="utf-8", errors="replace") as stream:
         for linea in stream:
             print("\n" + linea.rstrip("\r\n"), flush=True)
 
