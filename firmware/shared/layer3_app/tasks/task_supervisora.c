@@ -1,17 +1,30 @@
-#include "task.h"
-#include "FreeRTOS.h"
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <math.h>
+#include "FreeRTOS.h"
+#include "task.h"
+#include "stream_buffer.h"
 #include "sistema_base.h"
+
+#ifndef PERIODO_SUPERVISORA_MS
+#define PERIODO_SUPERVISORA_MS   10
+#endif
+
+//Esto debería estar definido en algún lado, máximo lenght de una lína a recibir por UART
+#define LINEA_RX_MAX  32U
 
 typedef enum {
     MEF_IDLE,
     MEF_TESTING,
     MEF_READY,
     MEF_RUNNING,
-    MEF_ERROR
+    MEF_ERROR,
+    MEF_PROTOTIPO
 } MefState_t;
 
 typedef enum {
@@ -24,8 +37,8 @@ typedef enum {
 
 typedef struct 
 {
-    uint8_t x;
-    uint8_t y;
+    float x;
+    float y;
 }Waypoint_t;
 
 
@@ -36,10 +49,12 @@ typedef struct {
     bool handshake;
     Waypoint_t waypoint;    //Waypoint y pondiente ahora podrían obviarse, que cuando este en ready y se haga set_waypoint, vaya directo y no lo guarde
     bool wpPendiente;
+    //Estos son para el parser y OpCmd. A futuro cambiarlo
+    //Recepción UART
+    char linea[LINEA_RX_MAX];
+    size_t idx;
+    bool descartando;
 }Mef_t;
-
-//Parametros de la tarea 
-static const Sup_params_t *s_cfg = NULL 
 
 
 /* Tipos para los comandos, cambiar a futuro */
@@ -51,62 +66,26 @@ typedef struct {
 } OpMsg_t;
 /* Tipos para los comandos, cambiar a futuro */
 
+/* Prototipos internos */
 
-/*API PUBLICA (llamable desde cualquier TAREA, nunca bloquea)
- *    Si la cola esta llena o la supervisora todavia no arranco, el
- *    mensaje se pierde. Para evitar lo segundo, llamar a
- *    supervisora_attach() desde sistema_base_init() antes de crear tareas.
- * ------------------------------------------------------------------- */
+static void decir(const Sup_params_t *p,
+                  const char *fmt, ...);
 
-void supervisora_attach(const Sup_params_t *p)
-{
-    s_cfg = p;
-}
+static void enviar_linea(const Sup_params_t *p,
+                         const char *txt);
 
-static void publicar(const Sup_msg_t *msg)
-{
-    const Sup_params_t *p = s_cfg;
-    if (p != NULL && p->q_entrada != NULL) {
-        (void)xQueueSend(p->q_entrada, msg, 0);
-    }
-}
+static void mef_comando(Mef_t *m,
+                       const Sup_params_t *p,
+                       const OpMsg_t *op);
 
-void supervisora_log(const char *str)
-{
-    if (str == NULL) return;
-    Sup_msg_t m;
-    memset(&m, 0, sizeof(m));
-    m.tipo = MSG_LOG_STR;
-    strncpy(m.payload.texto, str, SUP_MSG_MAX_LEN - 1);
-    publicar(&m);
-}
+static void mef_entrar(Mef_t *m,
+                       const Sup_params_t *p,
+                       MefState_t next);
 
-void supervisora_reportar_error(uint8_t codigo)
-{
-    Sup_msg_t m;
-    memset(&m, 0, sizeof(m));
-    m.tipo = MSG_ERROR_CRITICO;
-    m.payload.codigo_error = codigo;
-    publicar(&m);
-}
+static void mef_error(Mef_t *m,
+                      const Sup_params_t *p,
+                      MefError_t err);
 
-void supervisora_reportar_test(uint8_t modulo, bool ok)
-{
-    Sup_msg_t m;
-    memset(&m, 0, sizeof(m));
-    m.tipo = MSG_TEST_RESULT;
-    m.payload.test.modulo = modulo;
-    m.payload.test.ok = ok;
-    publicar(&m);
-}
-
-void supervisora_waypoint_alcanzado(void)
-{
-    Sup_msg_t m;
-    memset(&m, 0, sizeof(m));
-    m.tipo = MSG_WAYPOINT_REACHED;
-    publicar(&m);
-}
 
 //Comandos de operador, parseo y reensamblado de lineas
 //------------------------------------------------------------------
@@ -179,6 +158,7 @@ static void procesar_rx(Mef_t *m, const Sup_params_t *p)
 
 /* Sobreescribe el valor anterior. 
 Si envía CMD_MODO_RUN y luego CMD_MODO_STOP, la tarea destino lee CMD_MODO_STOP */
+//Revisar si usar eSetVaueWithOverwrite 
 static void enviar_cmd (TaskHandle_t h, uint32_t cmd)
 {
     if (h!= NULL){
@@ -205,7 +185,7 @@ static void enviar_linea(const Sup_params_t *p, const char *txt)
     }
 }
 
-static void decir( const Sup_params_t *p, const char *fmt, )
+static void decir( const Sup_params_t *p, const char *fmt, ...)
 {
     char txt[SUP_MSG_MAX_LEN];
     va_list ap;
@@ -216,12 +196,12 @@ static void decir( const Sup_params_t *p, const char *fmt, )
     
 }
 
-static void mef_entrar (Mef_t *m, , MefState_t next);
+static void mef_entrar (Mef_t *m, const Sup_params_t *p, MefState_t next);
 
-static void mef_error (Mef_t *m , MefError_t err)
+static void mef_error (Mef_t *m, const Sup_params_t *p , MefError_t err)
 {
     m->error = err;
-    mef_entrar(m, ,MEF_ERROR);
+    mef_entrar(m, p,MEF_ERROR);
 }
 
 static void mef_entrar(Mef_t *m, Sup_params_t *p , MefState_t next)
@@ -243,7 +223,7 @@ static void mef_entrar(Mef_t *m, Sup_params_t *p , MefState_t next)
             decir(p, "IDLE. Esperando cmd");
             break;
         case MEF_TESTING:
-            
+            decir (p,"TESTING");
             break;
         case MEF_READY:
             enviar_cmd(hM, CMD_MODO_STOP);
@@ -258,13 +238,18 @@ static void mef_entrar(Mef_t *m, Sup_params_t *p , MefState_t next)
             enviar_cmd(hM, CMD_MODO_RUN);
             //Informar por terminal
             decir(p, "RUNNING wp=%.1f,%.1f", (double)m->waypoint.x, (double)m->waypoint.y);
-            break;
+            
+           break;
         case MEF_ERROR:
             enviar_cmd(hM, CMD_MODO_STOP);
             enviar_cmd(hR, CMD_MODO_STOP);
             //Informar por terminal
             decir(p, "ERROR code=%d. Enviar RESET", (int)m->error);
             break;
+        case MEF_PROTOTIPO:
+            decir(p, "Estado: PROTOTIPO");
+            xTaskCreate(); //Crear Tarea a testear;
+            enviar_cmd();
     }
 }
 
@@ -279,8 +264,10 @@ static void mef_mensaje(Mef_t *m, const Sup_params_t *p, const Sup_msg_t *msg)
     switch (msg->tipo){
         case MSG_LOG_STR: {
             char txt[SUP_MSG_MAX_LEN];
-            memcpy(txt, msg->payload.texto, size_t(txt));
-            txt[sizeof(txt)-1U] = '\0';
+
+            snprintf(txt, sizeof(txt), "%s", msg->payload.texto); //Asumiendo que es cadena que termina con nulo
+            //memcpy(txt, msg->payload.texto, size_t(txt));  //Verificar cual es mejor
+            //txt[sizeof(txt)-1U] = '\0';
             enviar_linea(p, txt);
             break;
         }
@@ -333,6 +320,8 @@ static void mef_comando (Mef_t *m, const Sup_params_t *p, const OpMsg_t *op)
                 mef_entrar(m,p,MEF_RUNNING);
             } else if (op->cmd == OP_TEST){
                 mef_entrar (m,p,MEF_TESTING);
+            } else if (op->cmd == OP_T_ENCODER){
+                mef_entrar(m, p, MEF_RUNNING);
             }else {
                 //Ya esta en READY, esperando un comando valido
                 decir(p, "Ya en READY");
@@ -356,7 +345,7 @@ static void mef_comando (Mef_t *m, const Sup_params_t *p, const OpMsg_t *op)
 }
 
 //Chequeos periódicos (handshake, tests, etc), se puede obviar ahora
-static void mef_periodico( Mef_t *m, )
+static void mef_periodico( Mef_t *m)
 {
     const TickType_t ahora = xTaskGetTickCount();
 
@@ -380,7 +369,7 @@ void taskSupervisora(void *pvParameters)
     //Inicializar MEF
     Mef_t mef;
     memset(&mef, 0, sizeof(mef));
-    mef_entrar(&mef, p, MEF_IDLE);
+    mef_entrar(&mef, p, MEF_PROTOTIPO);
 
     for (;;)
     {
