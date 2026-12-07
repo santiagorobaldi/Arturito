@@ -174,7 +174,7 @@ static void enviar_cmd (TaskHandle_t h, uint32_t cmd)
  * consultar el espacio y escribir. */
 static void enviar_linea(const Sup_params_t *p, const char *txt)
 {
-    if (p->sb_tx == NULL) return;
+    if (p->mb_tx == NULL) return;
 
     char linea[SUP_MSG_MAX_LEN + 4]; /* "# " + texto + '\n' + '\0' */
     int n = snprintf(linea,sizeof(linea), "# %s\n", txt);
@@ -182,8 +182,8 @@ static void enviar_linea(const Sup_params_t *p, const char *txt)
     size_t len = ((size_t)n < sizeof(linea)) ? (size_t)n : sizeof(linea) - 1u;
     linea[len - 1U] = '\n';
     
-    if (xStreamBufferSpacesAvailable(p->sb_tx) >= len){
-        (void)xStreamBufferSend(p->sb_tx, linea, len , 0);
+    if (xMessageBufferSpaceAvailable(p->mb_tx) >= (len + sizeof(size_t))){
+        (void)xMessageBufferSend(p->mb_tx, linea, len , 0);
     }
 }
 
@@ -250,7 +250,6 @@ static void mef_entrar(Mef_t *m, Sup_params_t *p , MefState_t next)
             break;
         case MEF_PROTOTIPO:
             decir(p, "Estado: PROTOTIPO");
-            xTaskCreate(); //Crear Tarea a testear;
             enviar_cmd();
     }
 }
@@ -378,7 +377,7 @@ void taskSupervisora(void *pvParameters)
         vTaskDelayUntil(&xLastWakeTime, xPeriodo);
         
         procesar_cola(&mef, p); //Mensajes de q_entrada 
-        procesar_rx(&mef, p); //Procesar comandos 
+        //procesar_rx(&mef, p); //Procesar comandos 
         //mef_periodico(&mef, p);  //Chequea test incompletos y handshake, se puede obviar
 
     }

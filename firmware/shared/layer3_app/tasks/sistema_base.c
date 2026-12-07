@@ -20,15 +20,15 @@ bool sistema_base_init(void)
     }
 
     sup_params.q_entrada = xQueueCreate(Q_SUP_LONGITUD, sizeof(Sup_msg_t));
-    sup_params.mb_tel_tx = xMessageBufferCreate(MB_TX_TAMANO_BYTES);
-    sup_params.mb_tel_rx = xMessageBufferCreate(MB_RX_TAMANO_BYTES);
+    sup_params.mb_tx = xMessageBufferCreate(MB_TX_TIMES_MSG_LEN*SUP_MSG_MAX_LEN);
+    sup_params.mb_rx = xMessageBufferCreate(MB_RX_TIMES_MSG_LEN*SUP_MSG_MAX_LEN);
 
     if (sup_params.q_entrada == NULL || sup_params.mb_tel_tx == NULL || sup_params.mb_tel_rx == NULL) {
         return false;
     }
 
-    tel_params.mb_tx = sup_params.mb_tel_tx;
-    tel_params.mb_rx = sup_params.mb_tel_rx;
+    tel_params.mb_tx = sup_params.mb_tx;
+    tel_params.mb_rx = sup_params.mb_rx;
 
     BaseType_t ok_sup = xTaskCreate(
         vTaskSupervisora,
