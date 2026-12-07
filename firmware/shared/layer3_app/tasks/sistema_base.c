@@ -27,7 +27,7 @@ bool sistema_base_init(void)
     tel_params.mb_rx = sup_params.mb_rx;
 
     BaseType_t ok_sup = xTaskCreate(
-        vTaskSupervisora,
+        taskSupervisora,
         "Supervisora",
         256,
         &sup_params,

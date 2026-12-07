@@ -127,16 +127,16 @@ static void linea_completa(Mef_t *m, const Sup_params_t *p)
 
 static void procesar_rx(Mef_t *m, const Sup_params_t *p)
 {
-    uint8_t chunk[16];
+    uint8_t chunk[TEL_MSG_MAX_LEN];
     size_t n;
 
-    if (p->sb_rx == NULL) return;
+    if (p->mb_rx == NULL) return;
 
-    while ((n = xStreamBufferReceive(p->sb_rx, chunk, sizeof(chunk), 0)) > 0U) {
+    while ((n = xMessageBufferReceive(p->mb_rx, chunk, sizeof(chunk), 0)) > 0U) {
         for (size_t i = 0; i < n; ++i) {
             const char c = (char)chunk[i];
             if (c == '\r') continue;
-            if (c == '\n') {
+            if (c == '\n' || c == '\0') {
                 if (!m->descartando && m->idx > 0U) {
                     linea_completa(m, p);
                 }
@@ -166,23 +166,15 @@ static void enviar_cmd (TaskHandle_t h, uint32_t cmd)
     }
 }
 
-/* Envia "# texto\n" por sb_tx. Solo si la linea entra COMPLETA: con un
- * stream buffer un envio parcial dejaria una linea cortada pegada a la
- * siguiente. Supervisora es la unica escritora, no hay carrera entre
- * consultar el espacio y escribir. */
+/* Encola la cadena completa. El HAL agrega el salto de línea al transmitir. */
 static void enviar_linea(const Sup_params_t *p, const char *txt)
 {
     if (p->mb_tx == NULL) return;
 
-    char linea[SUP_MSG_MAX_LEN + 4]; /* "# " + texto + '\n' + '\0' */
-    int n = snprintf(linea,sizeof(linea), "# %s\n", txt);
+    char linea[SUP_MSG_MAX_LEN + 2]; /* "# " + texto + '\0' */
+    int n = snprintf(linea, sizeof(linea), "# %s", txt);
     if (n <= 0) return;
-    size_t len = ((size_t)n < sizeof(linea)) ? (size_t)n : sizeof(linea) - 1u;
-    linea[len - 1U] = '\n';
-    
-    if (xMessageBufferSpaceAvailable(p->mb_tx) >= (len + sizeof(size_t))){
-        (void)xMessageBufferSend(p->mb_tx, linea, len , 0);
-    }
+    (void)xMessageBufferSend(p->mb_tx, linea, strlen(linea) + 1U, 0);
 }
 
 static void decir( const Sup_params_t *p, const char *fmt, ...)
@@ -204,7 +196,7 @@ static void mef_error (Mef_t *m, const Sup_params_t *p , MefError_t err)
     mef_entrar(m, p,MEF_ERROR);
 }
 
-static void mef_entrar(Mef_t *m, Sup_params_t *p , MefState_t next)
+static void mef_entrar(Mef_t *m, const Sup_params_t *p, MefState_t next)
 {
     
     const TaskHandle_t hR =  p->h_task_rapida;
@@ -248,7 +240,7 @@ static void mef_entrar(Mef_t *m, Sup_params_t *p , MefState_t next)
             break;
         case MEF_PROTOTIPO:
             decir(p, "Estado: PROTOTIPO");
-            enviar_cmd();
+            break;
     }
 }
 
@@ -319,8 +311,6 @@ static void mef_comando (Mef_t *m, const Sup_params_t *p, const OpMsg_t *op)
                 mef_entrar(m,p,MEF_RUNNING);
             } else if (op->cmd == OP_TEST){
                 mef_entrar (m,p,MEF_TESTING);
-            } else if (op->cmd == OP_T_ENCODER){
-                mef_entrar(m, p, MEF_RUNNING);
             }else {
                 //Ya esta en READY, esperando un comando valido
                 decir(p, "Ya en READY");
@@ -358,8 +348,8 @@ void taskSupervisora(void *pvParameters)
     const Sup_params_t *p = (const Sup_params_t *)pvParameters;
     if (p == NULL){
         vTaskDelete(NULL);
+        return;
     }
-    s_cfg = p;
 
     TickType_t xLastWakeTime = xTaskGetTickCount();
     const TickType_t xPeriodo = pdMS_TO_TICKS(PERIODO_SUPERVISORA_MS);

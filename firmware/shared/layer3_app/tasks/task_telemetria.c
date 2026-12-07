@@ -1,4 +1,3 @@
-#include "task_telemetria.h"
 #include "sistema_base.h"
 #include "comunicacion.h"
 #include <string.h>

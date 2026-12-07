@@ -4,10 +4,18 @@ FREERTOS_HEAP_TYPE=4
 
 INCLUDES += -Irover/config
 INCLUDES += -I../shared/layer1_hal
+INCLUDES += -I../shared/layer2_drivers
+INCLUDES += -I../shared/libs/as5600/source
 INCLUDES += -I../shared/layer3_app
 INCLUDES += -I../shared/layer3_app/telemetria
+INCLUDES += -I../shared/layer3_app/tasks
 
-SRC += ../shared/layer3_app/main.c
+SRC += ../shared/layer3_app/tasks/main.c
+SRC += ../shared/layer3_app/tasks/sistema_base.c
+SRC += ../shared/layer2_drivers/driver_encoder.c
+SRC += ../shared/libs/as5600/source/driver_as5600.c
 SRC += ../shared/layer3_app/telemetria/comunicacion.c
 SRC += ../shared/layer3_app/telemetria/protocolo.c
 SRC += rover/src/layer1_hal/hal_telemetry_educiaa.c
+SRC += rover/src/layer1_hal/hal_i2c_educiaa.c
+SRC += rover/src/layer1_hal/hal_time_educiaa.c

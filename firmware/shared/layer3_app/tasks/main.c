@@ -4,71 +4,85 @@
 #include "task.h"
 #include <string.h>
 #include <stdio.h>
-
+#include "hal_i2c.h"
 
 void taskTestEncoder(void *params)
 {
+    if (!hal_i2c_init(HAL_I2C_BUS_A))
+        supervisora_log("Error init BUS_I2C0");
+    if (!hal_i2c_init(HAL_I2C_BUS_B))
+        supervisora_log("Error init BUS_I2C1");
     float enc_izq = -99;
     float enc_der = -99;
     TickType_t ultimaActivacion = xTaskGetTickCount();
-    if (encoder_init(ENC_DER)){
+    if (encoder_init(ENC_DER))
+    {
         supervisora_log("Error init ENC_DER");
     }
-    if (encoder_init(ENC_IZQ)){
+    if (encoder_init(ENC_IZQ))
+    {
         supervisora_log("Error init ENC_IZQ");
     }
-    
+
     uint8_t cantError = 0;
     uint8_t antError = 0;
     uint8_t errorIzq = 0;
     uint8_t errorDer = 0;
     char linea[128];
 
-    while (1){
+    while (1)
+    {
         errorIzq = 0;
         errorDer = 0;
-        if (encoder_get_angle_rad(ENC_IZQ, &enc_izq)){
+        if (encoder_get_angle_rad(ENC_IZQ, &enc_izq))
+        {
             encoder_get_error(ENC_IZQ, linea, 128);
             supervisora_log(linea);
             cantError++;
             errorIzq = 1;
         }
-        if (encoder_get_angle_rad(ENC_DER, &enc_der)){
+        if (encoder_get_angle_rad(ENC_DER, &enc_der))
+        {
             encoder_get_error(ENC_DER, linea, 128);
             supervisora_log(linea);
             cantError++;
             errorDer = 1;
         }
-        if (antError < cantError){
+        if (antError < cantError)
+        {
             snprintf(linea, sizeof(linea), "Lectura Encoder: Hubo %d errores", cantError);
             supervisora_log(linea);
-            antError = cantError;    
+            antError = cantError;
         }
-        
-        if (errorIzq == 0) {
+
+        if (errorIzq == 0)
+        {
             snprintf(linea, sizeof(linea), "Lectura Encoder: Izq= %.1f", enc_izq);
             supervisora_log(linea);
         }
-        if (errorDer == 0){
+        if (errorDer == 0)
+        {
             snprintf(linea, sizeof(linea), "Lectura Encoder: Der= %.1f", enc_der);
             supervisora_log(linea);
-        }    
+        }
         vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
     }
 }
 
 void app_init(void)
 {
-    sistema__base_init();
+    if (!sistema_base_init())
+    {
+        return;
+    }
+
     BaseType_t ok_encoder = xTaskCreate(
         taskTestEncoder,
         "Test Encoder",
         256,
         NULL,
         1,
-        NULL
-    );
-
+        NULL);
 }
 
 void app_update(void)
