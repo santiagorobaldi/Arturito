@@ -15,6 +15,8 @@
 
 #define SUP_MSG_MAX_LEN 64
 
+#define TEL_MSG_MAX_LEN 241U
+
 typedef enum {
     MSG_LOG_STR = 0,
     MSG_ERROR_CRITICO
@@ -31,15 +33,15 @@ typedef struct {
 
 typedef struct {
     QueueHandle_t q_entrada;
-    StreamBufferHandle_t sb_tx;
-    StreamBufferHandle_t sb_rx;
+    MessageBufferHandle_t mb_tel_tx;  
+    MessageBufferHandle_t mb_tel_rx;
     volatile TaskHandle_t h_task_rapida;
     volatile TaskHandle_t h_task_media;
 } Sup_params_t;
 
 typedef struct {
-    StreamBufferHandle_t sb_tx;
-    StreamBufferHandle_t sb_rx;
+    MessageBufferHandle_t mb_tx;
+    MessageBufferHandle_t mb_rx;
 } Tel_params_t;
 
 // Inicializa colas/buffers base e instancia taskSupervisora y taskTelemetria
