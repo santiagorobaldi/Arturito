@@ -12,6 +12,10 @@ static Tel_params_t tel_params = {0};
 
 bool sistema_base_init(void)
 {
+    if (!comunicacion_inicializar()) {
+        return false;
+    }
+
     sup_params.q_entrada = xQueueCreate(Q_SUP_LONGITUD, sizeof(Sup_msg_t));
     sup_params.sb_tx = xStreamBufferCreate(SB_TX_TAMANO_BYTES, 1);
     sup_params.sb_rx = xStreamBufferCreate(SB_RX_TAMANO_BYTES, 1);
