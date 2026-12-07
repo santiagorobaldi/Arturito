@@ -57,12 +57,19 @@ static void init_encoder(encoder_t encoder, hal_i2c_bus_t bus,
     float angle_rad = 0.0f;
     const encoder_status_t read_status = encoder_get_angle_rad(encoder, &angle_rad);
     report_status(name, "primera lectura real", read_status);
-    encoder_ready[encoder] = true;
+    /* Reintentar una lectura fallida solo si el bus sigue disponible. */
+    encoder_ready[encoder] = hal_i2c_is_initialized(bus);
 }
 
-static void read_encoder(encoder_t encoder, const char *name)
+static void read_encoder(encoder_t encoder, hal_i2c_bus_t bus, const char *name)
 {
     if (!encoder_ready[encoder]) {
+        return;
+    }
+    if (!hal_i2c_is_initialized(bus)) {
+        encoder_ready[encoder] = false;
+        report_status(name, "bus no disponible; reiniciar para reintentar",
+                      ENCODER_ERROR_NOT_INITIALIZED);
         return;
     }
 
@@ -121,6 +128,6 @@ void app_update(void)
 
     first_sample = false;
     last_sample_us = now_us;
-    read_encoder(ENC_IZQ, "IZQ");
-    read_encoder(ENC_DER, "DER");
+    read_encoder(ENC_IZQ, HAL_I2C_BUS_A, "IZQ");
+    read_encoder(ENC_DER, HAL_I2C_BUS_B, "DER");
 }
