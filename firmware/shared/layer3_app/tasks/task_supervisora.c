@@ -1,0 +1,5 @@
+
+void taskSupersivosrasar(pvParaemetesda)
+{
+    geticktica
+}
