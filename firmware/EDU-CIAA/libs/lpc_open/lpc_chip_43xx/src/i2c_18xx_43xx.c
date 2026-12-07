@@ -65,13 +65,6 @@ static struct i2c_interface i2c[I2C_NUM_INTERFACE] = {
 
 static struct i2c_slave_interface i2c_slave[I2C_NUM_INTERFACE][I2C_SLAVE_NUM_INTERFACE];
 
-/* Optional, per-controller deadline. Zero preserves the original behavior. */
-static struct {
-	uint32_t (*now_us)(void);
-	uint32_t timeout_us;
-	uint32_t start_us;
-} master_timeout[I2C_NUM_INTERFACE];
-
 /*****************************************************************************
  * Public types/enumerations/variables
  ****************************************************************************/
@@ -94,13 +87,6 @@ STATIC INLINE void disableClk(I2C_ID_T id)
 STATIC INLINE uint32_t getClkRate(I2C_ID_T id)
 {
 	return Chip_Clock_GetRate(i2c[id].clk);
-}
-
-STATIC int masterTimeoutExpired(I2C_ID_T id)
-{
-	return master_timeout[id].timeout_us != 0U &&
-		(uint32_t) (master_timeout[id].now_us() - master_timeout[id].start_us)
-			>= master_timeout[id].timeout_us;
 }
 
 /* Enable I2C and start master transfer */
@@ -370,10 +356,6 @@ void Chip_I2C_EventHandlerPolling(I2C_ID_T id, I2C_EVENT_T event)
 	stat = &iic->mXfer->status;
 	/* Call the state change handler till xfer is done */
 	while (*stat == I2C_STATUS_BUSY) {
-		if (masterTimeoutExpired(id)) {
-			*stat = I2C_STATUS_TIMEOUT;
-			break;
-		}
 		if (Chip_I2C_IsStateChanged(id)) {
 			Chip_I2C_MasterStateHandler(id);
 		}
@@ -430,34 +412,12 @@ I2C_EVENTHANDLER_T Chip_I2C_GetMasterEventHandler(I2C_ID_T id)
 	return i2c[id].mEvent;
 }
 
-int Chip_I2C_SetMasterTimeout(I2C_ID_T id,
-							uint32_t (*now_us)(void), uint32_t timeout_us)
-{
-	if ((unsigned int) id >= I2C_NUM_INTERFACE) {
-		return 0;
-	}
-	if (i2c[id].mXfer || i2c[id].sXfer) {
-		return 0;
-	}
-	if (timeout_us != 0U &&
-		(!now_us || SLAVE_ACTIVE(&i2c[id]) ||
-		 i2c[id].mEvent != Chip_I2C_EventHandlerPolling)) {
-		return 0;
-	}
-	master_timeout[id].now_us = timeout_us != 0U ? now_us : NULL;
-	master_timeout[id].timeout_us = timeout_us;
-	return 1;
-}
-
 /* Transmit and Receive data in master mode */
 int Chip_I2C_MasterTransfer(I2C_ID_T id, I2C_XFER_T *xfer)
 {
 	struct i2c_interface *iic = &i2c[id];
 
 	iic->mEvent(id, I2C_EVENT_LOCK);
-	if (master_timeout[id].timeout_us != 0U) {
-		master_timeout[id].start_us = master_timeout[id].now_us();
-	}
 	xfer->status = I2C_STATUS_BUSY;
 	iic->mXfer = xfer;
 
@@ -468,32 +428,14 @@ int Chip_I2C_MasterTransfer(I2C_ID_T id, I2C_XFER_T *xfer)
 	iic->mEvent(id, I2C_EVENT_WAIT);
 	iic->mXfer = 0;
 
-	if (xfer->status == I2C_STATUS_TIMEOUT) {
-		goto timeout;
-	}
-	/* One deadline covers the transfer and completion of STOP. */
-	while (!isI2CBusFree(iic->ip)) {
-		if (masterTimeoutExpired(id)) {
-			xfer->status = I2C_STATUS_TIMEOUT;
-			goto timeout;
-		}
-	}
+	/* Wait for stop condition to appear on bus */
+	while (!isI2CBusFree(iic->ip)) {}
 
 	/* Start slave if one is active */
 	if (SLAVE_ACTIVE(iic)) {
 		startSlaverXfer(iic->ip);
 	}
 
-	iic->mEvent(id, I2C_EVENT_UNLOCK);
-	return (int) xfer->status;
-
-timeout:
-	/* Do not wait for external lines here. HAL resets/reinitializes next.
-	 * Keep the clock enabled so that the peripheral reset can complete.
-	 * This path is supported only for exclusive master-only polling use.
-	 */
-	iic->ip->CONCLR = I2C_CON_I2EN | I2C_CON_SI | I2C_CON_STA | I2C_CON_AA;
-	iic->mXfer = NULL;
 	iic->mEvent(id, I2C_EVENT_UNLOCK);
 	return (int) xfer->status;
 }
