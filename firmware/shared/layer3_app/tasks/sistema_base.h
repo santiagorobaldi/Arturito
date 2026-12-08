@@ -40,6 +40,7 @@ typedef struct {
     MessageBufferHandle_t mb_rx;
     volatile TaskHandle_t h_task_rapida;
     volatile TaskHandle_t h_task_media;
+    volatile TaskHandle_t h_task_generico;
 } Sup_params_t;
 
 typedef struct {
@@ -51,7 +52,7 @@ typedef struct {
 bool sistema_base_init(void);
 
 // Registra los handles de las tareas activas en el escenario actual (producción o test)
-void sistema_base_registrar_control(TaskHandle_t h_rapida, TaskHandle_t h_media);
+void sistema_base_registrar_control(TaskHandle_t h_rapida, TaskHandle_t h_media, TaskHandle_t h_generico);
 
 // API pública para que cualquier tarea envíe estado o reportes de fallo
 void supervisora_log(const char *str);

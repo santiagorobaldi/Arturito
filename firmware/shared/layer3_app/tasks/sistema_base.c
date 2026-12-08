@@ -48,10 +48,11 @@ bool sistema_base_init(void)
     return (ok_sup == pdPASS) && (ok_tel == pdPASS);
 }
 
-void sistema_base_registrar_control(TaskHandle_t h_rapida, TaskHandle_t h_media)
+void sistema_base_registrar_control(TaskHandle_t h_rapida, TaskHandle_t h_media, TaskHandle_t h_generico)
 {
     sup_params.h_task_rapida = h_rapida;
     sup_params.h_task_media  = h_media;
+    sup_params.h_task_generico = h_generico;
 }
 
 void supervisora_log(const char *str)
