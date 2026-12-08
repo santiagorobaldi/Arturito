@@ -7,17 +7,15 @@
 #include <stdio.h>
 #include "hal_i2c.h"
 #include "driver_drv8833.h"
-#include "semphr.h"
-
-SemaphoreHandle_t sem;
 
 void taskTestEncoder(void *params)
 {
-    xSemaphoreTake(sem, portMAX_DELAY);
     if (!hal_i2c_init(HAL_I2C_BUS_A))
         supervisora_log("Error init BUS_I2C0");
     if (!hal_i2c_init(HAL_I2C_BUS_B))
         supervisora_log("Error init BUS_I2C1");
+    if (!hal_time_init())
+        supervisora_log("Error init Hal Time");
     float enc_izq = -99;
     float enc_der = -99;
     TickType_t ultimaActivacion = xTaskGetTickCount();
@@ -30,7 +28,7 @@ void taskTestEncoder(void *params)
         supervisora_log("Error init ENC_IZQ");
     }
 
-    TickType_t antTick, dspTick;
+    uint32_t antTick, dspTick;
     uint8_t cantError = 0;
     uint8_t antError = 0;
     uint8_t errorIzq = 0;
@@ -39,9 +37,10 @@ void taskTestEncoder(void *params)
 
     while (1)
     {
-        antTick = hal_time_us();
+
         errorIzq = 0;
         errorDer = 0;
+        antTick = hal_time_us();
         if (encoder_get_angle_rad(ENC_IZQ, &enc_izq))
         {
             encoder_get_error(ENC_IZQ, linea, 128);
@@ -49,6 +48,11 @@ void taskTestEncoder(void *params)
             cantError++;
             errorIzq = 1;
         }
+
+        snprintf(linea, sizeof(linea), "Tiempo que tardo ENC IZQ: %d", hal_time_elapsed_us(antTick));
+        supervisora_log(linea);
+
+        antTick = hal_time_us();
         if (encoder_get_angle_rad(ENC_DER, &enc_der))
         {
             encoder_get_error(ENC_DER, linea, 128);
@@ -56,6 +60,10 @@ void taskTestEncoder(void *params)
             cantError++;
             errorDer = 1;
         }
+
+        snprintf(linea, sizeof(linea), "Tiempo que tardo ENC IZQ: %d", hal_time_elapsed_us(antTick));
+        supervisora_log(linea);
+
         if (antError < cantError)
         {
             snprintf(linea, sizeof(linea), "Lectura Encoder: Hubo %d errores", cantError);
@@ -73,17 +81,13 @@ void taskTestEncoder(void *params)
             snprintf(linea, sizeof(linea), "Lectura Encoder: Der= %.1f", enc_der);
             supervisora_log(linea);
         }
-        dspTick = hal_time_us();
-        snprintf(linea, sizeof(linea), "Tiempo que tardo wacho: %d", (dspTick - antTick));
-        supervisora_log(linea);
+
         vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
     }
 }
 
 void taskTestMotores(void *params)
 {
-
-    xSemaphoreTake(sem, portMAX_DELAY);
     drv8833_init();
     drv8833_set_pwm(MOTOR_A, 0);
     drv8833_set_pwm(MOTOR_B, 0);
@@ -138,8 +142,6 @@ void app_init(void)
     {
         return;
     }
-
-    sem = xSemaphoreCreateCounting(2, 0);
 
     BaseType_t ok_encoder = xTaskCreate(
         taskTestEncoder,
