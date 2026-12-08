@@ -15,8 +15,8 @@
 #define W_RATE (VEL_RAMP/ WHEEL_RADIUS_M) 
 
 //Signos de Motores
-#define MOTOR_IZQ_SIGNO (1.0f)
-#define MOTOR_DER_SIGNO (-1.0f)
+#define MOTOR_IZQ_SIGNO (-1.0f)
+#define MOTOR_DER_SIGNO (1.0f)
 
 //Signos de Encoders 
 #define ENC_IZQ_SIGNO (1.0f)

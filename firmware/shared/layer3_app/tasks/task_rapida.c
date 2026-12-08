@@ -3,8 +3,10 @@
 #include "driver_encoder.h"
 #include "bloque_cinematica.h"
 #include "bloque_traccion.h"
-#include "tasks_compartido.h"
+#include "sistema_base.h"
 
+
+#define PERIODO_RAPIDA_MS 10
 
 void taskRapida(void *pvParameters)
 {
@@ -19,16 +21,15 @@ void taskRapida(void *pvParameters)
     Pose_t pose_actual = {0.0f, 0.0f, 0.0f};
     uint8_t contador_tel = 0;
 
-    // Asegurar motores frenados al arrancar
+    float enc_izq = 99.0;
+    float enc_der = 99.0:
+    traccion_init();
     traccion_frenar();
 
-    // 3. Bucle infinito del lazo de tiempo real
+   
     for (;;)
     {
-        // Espera exacta hasta el próximo tick (10 ms sin deriva)
-        vTaskDelayUntil(&xLastWakeTime, xPeriodo);
-
-        // A. Revisar si taskSupervisora mandó cambio de modo (no bloqueante: 0 ticks)
+       
         if (xTaskNotifyWait(0x00, 0xFFFFFFFFUL, &notif_bits, 0) == pdTRUE) {
             if (notif_bits & CMD_MODO_STOP) {
                 modo_activo = false;
@@ -41,17 +42,16 @@ void taskRapida(void *pvParameters)
             }
         }
 
-        // B. Leer encoders y actualizar odometría (siempre activo, incluso frenado)
-        // vel_act = encoder_leer_velocidades(DT_RAPIDA_S);
+        encoder_get_angle_rad(ENC_IZQ, &enc_izq)
+        vel_act = encoder_leer_velocidades(DT_RAPIDA_S);
         // pose_actual = odometria_actualizar(vel_act, DT_RAPIDA_S);
 
         // Publicar última Pose en la cola de longitud 1 (pisa el dato viejo)
         xQueueOverwrite(cfg->q_pose, &pose_actual);
 
-        // C. Ejecutar lazo de control o mantener freno
+        
         if (modo_activo) {
-            // Leer última velocidad de referencia sin vaciar la cola (xQueuePeek)
-            // Si taskMedia aún no escribió nada, mantiene vel_ref en {0, 0}
+            
             xQueuePeek(cfg->q_vel_ref, &vel_ref, 0);
 
             // Llamada a tu bloque de tracción
@@ -73,5 +73,7 @@ void taskRapida(void *pvParameters)
             // xTicksToWait = 0: si el buffer está lleno, descarta la trama para no frenar el control
             xMessageBufferSend(cfg->mb_tx_tel, &trama, sizeof(trama), 0);
         }
+
+        vTaskDelayUntil(&xLastWakeTime, xPeriodo);
     }
 }
