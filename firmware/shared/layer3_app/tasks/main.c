@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "hal_i2c.h"
+#include "driver_drv8833.h"
 
 void taskTestEncoder(void *params)
 {
@@ -74,6 +75,55 @@ void taskTestEncoder(void *params)
     }
 }
 
+void taskTestMotores(void * params){
+
+    drv8833_init();
+    drv8833_set_pwm(MOTOR_A, 0);
+    drv8833_set_pwm(MOTOR_B, 0);
+
+    while (1){
+        //Avanzar 3s
+        drv8833_set_pwm(MOTOR_A, 40);
+        drv8833_set_pwm(MOTOR_B, 40);
+        vTaskDelay(pdMS_TO_TICKS(3000));
+
+        //Frenar 1s
+        drv8833_set_pwm(MOTOR_A, 0);
+        drv8833_set_pwm(MOTOR_B, 0);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+
+        //Retroceder 3s
+        drv8833_set_pwm(MOTOR_A, -40);
+        drv8833_set_pwm(MOTOR_B, -40);
+        vTaskDelay(pdMS_TO_TICKS(3000));
+
+        //Frenar 1s
+        drv8833_set_pwm(MOTOR_A, 0);
+        drv8833_set_pwm(MOTOR_B, 0);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+
+        //Girar Izq 2s
+        drv8833_set_pwm(MOTOR_A, -40);
+        drv8833_set_pwm(MOTOR_B, 40);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+
+        //Frenar 1s
+        drv8833_set_pwm(MOTOR_A, 0);
+        drv8833_set_pwm(MOTOR_B, 0);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+
+        //Girar Der 2s
+        drv8833_set_pwm(MOTOR_A, 40);
+        drv8833_set_pwm(MOTOR_B, -40);
+        vTaskDelay(pdMS_TO_TICKS(2000));
+
+        //Frenar 1s
+        drv8833_set_pwm(MOTOR_A, 0);
+        drv8833_set_pwm(MOTOR_B, 0);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
 void app_init(void)
 {
     if (!sistema_base_init())
@@ -88,6 +138,15 @@ void app_init(void)
         NULL,
         1,
         NULL);
+
+    BaseType_t ok_motor = xTaskCreate(
+        taskTestMotores,
+        "Test Motores",
+        256,
+        NULL,
+        1,
+        NULL
+    );
 }
 
 void app_update(void)
