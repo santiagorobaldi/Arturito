@@ -24,6 +24,7 @@ void taskTestEncoder(void *params)
         supervisora_log("Error init ENC_IZQ");
     }
 
+    TickType_t antTick, dspTick;
     uint8_t cantError = 0;
     uint8_t antError = 0;
     uint8_t errorIzq = 0;
@@ -32,7 +33,9 @@ void taskTestEncoder(void *params)
 
     while (1)
     {
-        errorIzq = 0;
+        antTick = ;
+        a
+            errorIzq = 0;
         errorDer = 0;
         if (encoder_get_angle_rad(ENC_IZQ, &enc_izq))
         {
@@ -65,7 +68,9 @@ void taskTestEncoder(void *params)
             snprintf(linea, sizeof(linea), "Lectura Encoder: Der= %.1f", enc_der);
             supervisora_log(linea);
         }
-        vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
+        dspTick = xTaskGetTickCount();
+        sprintf(linea, sizeof(linea), "Tiempo que tardo wacho: %f", )
+            vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
     }
 }
 
