@@ -49,11 +49,6 @@ typedef struct {
     bool handshake;
     Waypoint_t waypoint;    //Waypoint y pondiente ahora podrían obviarse, que cuando este en ready y se haga set_waypoint, vaya directo y no lo guarde
     bool wpPendiente;
-    //Estos son para el parser y OpCmd. A futuro cambiarlo
-    //Recepción UART
-    char linea[LINEA_RX_MAX];
-    size_t idx;
-    bool descartando;
 }Mef_t;
 
 
@@ -109,47 +104,36 @@ static bool parsear_linea(const char *linea, OpMsg_t *op)
         op->cmd = OP_SET_WAYPOINT;
         return true;
     }
+
     return false;
-}
-
-static void linea_completa(Mef_t *m, const Sup_params_t *p)
-{
-    OpMsg_t op;
-    m->linea[m->idx] = '\0';
-
-    if (parsear_linea(m->linea, &op)) {
-        m->handshake = true;        /* cualquier comando valido prueba el enlace */
-        mef_comando(m, p, &op);
-    } else {
-        decir(p, "ERR FORMATO");
-    }
 }
 
 static void procesar_rx(Mef_t *m, const Sup_params_t *p)
 {
-    uint8_t chunk[TEL_MSG_MAX_LEN];
+    char texto[LINEA_RX_MAX];
     size_t n;
 
     if (p->mb_rx == NULL) return;
 
-    while ((n = xMessageBufferReceive(p->mb_rx, chunk, sizeof(chunk), 0)) > 0U) {
-        for (size_t i = 0; i < n; ++i) {
-            const char c = (char)chunk[i];
-            if (c == '\r') continue;
-            if (c == '\n' || c == '\0') {
-                if (!m->descartando && m->idx > 0U) {
-                    linea_completa(m, p);
-                }
-                m->idx = 0;
-                m->descartando = false;
-            } else if (!m->descartando) {   //Si es muy largo el mensaje se debería descartar. 
-                if (m->idx < LINEA_RX_MAX - 1U) {
-                    m->linea[m->idx++] = c;
-                } else {
-                    m->descartando = true;
-                }
-            }
+    /* Un mensaje = un comando completo */
+    while ((n = xMessageBufferReceive(p->mb_rx, texto, sizeof(texto) - 1U, 0)) > 0U) {
+        while (n > 0U && (texto[n - 1U] == '\n' || texto[n - 1U] == '\r')) n--;
+        texto[n] = '\0';
+        if (n == 0U) continue;
+
+        OpMsg_t op;
+        if (parsear_linea(texto, &op)) {
+            m->handshake = true;
+            mef_comando(m, p, &op);       /* -> MEF */
+        } else {
+            decir(p, "ERR FORMATO");
         }
+    }
+
+    /* Receive devolvió 0 pero hay datos: el mensaje no entra en 'texto'.
+     * El message buffer no lo descarta solo y bloquearía a los siguientes. */
+    if (!xMessageBufferIsEmpty(p->mb_rx)) {
+        (void)xMessageBufferReset(p->mb_rx);
     }
 }
 
@@ -365,7 +349,7 @@ void taskSupervisora(void *pvParameters)
         vTaskDelayUntil(&xLastWakeTime, xPeriodo);
         
         procesar_cola(&mef, p); //Mensajes de q_entrada 
-        //procesar_rx(&mef, p); //Procesar comandos 
+        procesar_rx(&mef, p); //Procesar comandos 
         //mef_periodico(&mef, p);  //Chequea test incompletos y handshake, se puede obviar
 
     }
