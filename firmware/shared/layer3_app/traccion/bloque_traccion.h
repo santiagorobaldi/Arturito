@@ -1,13 +1,15 @@
 #ifndef BLOQUE_TRACCION_H
 #define BLOQUE_TRACCION_H
 
+#include <stdbool.h>
+
 typedef struct
 {
     float w_izq;
     float w_der;
 } Velocidad_ruedas;
 
-void traccion_init();
+bool traccion_init(void);
 
 void traccion_control_update(Velocidad_ruedas velocidad_actual, Velocidad_ruedas velocidad_referencia, float dt);
 

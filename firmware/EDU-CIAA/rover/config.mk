@@ -11,9 +11,12 @@ INCLUDES += -I../shared/layer3_app/telemetria
 INCLUDES += -I../shared/layer3_app/tasks
 INCLUDES += -I../shared/layer3_app/cinematica
 INCLUDES += -I../shared/layer3_app/estimacion_posicion
+INCLUDES += -I../shared/layer3_app/traccion
 
 SRC += ../shared/layer3_app/tasks/main.c
 SRC += ../shared/layer3_app/tasks/sistema_base.c
+SRC += ../shared/layer3_app/tasks/task_rapida.c
+SRC += ../shared/layer3_app/traccion/bloque_traccion.c
 SRC += ../shared/layer3_app/cinematica/bloque_cinematica.c
 SRC += ../shared/layer3_app/estimacion_posicion/pose.c
 SRC += ../shared/layer2_drivers/driver_encoder.c

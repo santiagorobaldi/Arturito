@@ -24,14 +24,6 @@ typedef enum {
     MEF_PROTOTIPO
 } MefState_t;
 
-typedef enum {
-    ERR_NONE,
-    ERR_TEST_FAIL,
-    ERR_TEST_TIMEOUT,
-    ERR_ENCODER,
-    ERR_MOTOR
-} MefError_t;
-
 typedef struct 
 {
     float x;

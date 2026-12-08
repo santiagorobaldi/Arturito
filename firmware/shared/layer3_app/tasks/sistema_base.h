@@ -21,6 +21,14 @@
 #define TEL_MSG_MAX_LEN 241U
 
 typedef enum {
+    ERR_NONE,
+    ERR_TEST_FAIL,
+    ERR_TEST_TIMEOUT,
+    ERR_ENCODER,
+    ERR_MOTOR
+} MefError_t;
+
+typedef enum {
     MSG_LOG_STR = 0,
     MSG_ERROR_CRITICO
 } sup_msg_tipo_t;

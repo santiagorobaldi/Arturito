@@ -9,6 +9,18 @@
 static Sup_params_t sup_params = {0};
 static Tel_params_t tel_params = {0};
 
+static void liberar_canales(void)
+{
+    if (sup_params.q_entrada != NULL) vQueueDelete(sup_params.q_entrada);
+    if (sup_params.mb_tx != NULL) vMessageBufferDelete(sup_params.mb_tx);
+    if (sup_params.mb_rx != NULL) vMessageBufferDelete(sup_params.mb_rx);
+
+    sup_params.q_entrada = NULL;
+    sup_params.mb_tx = NULL;
+    sup_params.mb_rx = NULL;
+    tel_params = (Tel_params_t){0};
+}
+
 bool sistema_base_init(void)
 {
     if (!comunicacion_inicializar()) {
@@ -20,22 +32,27 @@ bool sistema_base_init(void)
     sup_params.mb_rx = xMessageBufferCreate(MB_RX_TIMES_MSG_LEN*SUP_MSG_MAX_LEN);
 
     if (sup_params.q_entrada == NULL || sup_params.mb_tx == NULL || sup_params.mb_rx == NULL) {
+        liberar_canales();
         return false;
     }
 
     tel_params.mb_tx = sup_params.mb_tx;
     tel_params.mb_rx = sup_params.mb_rx;
 
+    TaskHandle_t h_sup = NULL;
     BaseType_t ok_sup = xTaskCreate(
         taskSupervisora,
         "Supervisora",
         256,
         &sup_params,
         2,
-        NULL
+        &h_sup
     );
+    if (ok_sup != pdPASS) {
+        liberar_canales();
+        return false;
+    }
 
-    
     BaseType_t ok_tel = xTaskCreate(
         vTaskTelemetria,
         "Telemetria",
@@ -45,7 +62,12 @@ bool sistema_base_init(void)
         NULL
     );
 
-    return (ok_sup == pdPASS) && (ok_tel == pdPASS);
+    if (ok_tel != pdPASS) {
+        vTaskDelete(h_sup);
+        liberar_canales();
+        return false;
+    }
+    return true;
 }
 
 void sistema_base_registrar_control(TaskHandle_t h_rapida, TaskHandle_t h_media, TaskHandle_t h_generico)
