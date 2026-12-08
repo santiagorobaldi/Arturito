@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include "hal_i2c.h"
 #include "driver_drv8833.h"
+#include "pose.h"
 
 void taskTestEncoder(void *params)
 {
@@ -86,6 +87,64 @@ void taskTestEncoder(void *params)
     }
 }
 
+void tarea_pose(void *params)
+{
+    hal_i2c_init(HAL_I2C_BUS_A);
+    hal_i2c_init(HAL_I2C_BUS_B);
+    encoder_init(ENC_IZQ);
+    encoder_init(ENC_DER);
+
+    Posicion pose = {0};
+    float anterior_izq, anterior_der;
+    encoder_get_angle_rad(ENC_IZQ, &anterior_izq);
+    encoder_get_angle_rad(ENC_DER, &anterior_der);
+
+    const float pi = 3.14159265359f;
+    TickType_t ultimaActivacion = xTaskGetTickCount();
+    char linea[128];
+
+    while (1)
+    {
+        vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
+
+        // 1. Leer encoders y calcular giros desde la lectura anterior.
+        float enc_izq, enc_der;
+        encoder_get_angle_rad(ENC_IZQ, &enc_izq);
+        encoder_get_angle_rad(ENC_DER, &enc_der);
+
+        VelocidadesRuedas giros = {
+            .w_der = enc_der - anterior_der,
+            .w_izq = enc_izq - anterior_izq
+        };
+
+        // Corregir el salto entre 0 y 2*pi (menos de media vuelta por muestra).
+        if (giros.w_izq > pi) giros.w_izq -= 2.0f * pi;
+        else if (giros.w_izq < -pi) giros.w_izq += 2.0f * pi;
+        if (giros.w_der > pi) giros.w_der -= 2.0f * pi;
+        else if (giros.w_der < -pi) giros.w_der += 2.0f * pi;
+
+        anterior_izq = enc_izq;
+        anterior_der = enc_der;
+
+        // 2. Obtener avance (v, cm) y giro (w, rad) a partir de los giros.
+        VelocidadesChasis incremento = cinematica_directa(giros);
+
+        // 3. Transformar el avance local usando la orientacion media.
+        Posicion local = {
+            .x = incremento.v,
+            .y = 0.0f,
+            .theta = pose.theta + incremento.w / 2.0f
+        };
+        Posicion desplazamiento = transformar_a_marco_global(local);
+
+        // 4. Acumular y publicar la pose: x, y en cm; theta en rad.
+        pose_actualizar(&pose, desplazamiento.x, desplazamiento.y, incremento.w);
+        snprintf(linea, sizeof(linea), "POSE x=%.3f y=%.3f theta=%.4f",
+                 pose.x, pose.y, pose.theta);
+        supervisora_log(linea);
+    }
+}
+
 void taskTestMotores(void *params)
 {
     drv8833_init();
@@ -143,9 +202,9 @@ void app_init(void)
         return;
     }
 
-    BaseType_t ok_encoder = xTaskCreate(
-        taskTestEncoder,
-        "Test Encoder",
+    BaseType_t ok_pose = xTaskCreate(
+        tarea_pose,
+        "Pose",
         256,
         NULL,
         1,

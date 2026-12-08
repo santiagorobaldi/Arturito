@@ -3,8 +3,8 @@
 
 #include <stdbool.h>
 
-const float R = 2.2f; // Radio de rueda (44mm / 2) en cm
-const float L = 5.0f; // Semieje / distancia al centro en cm
+static const float R = 2.2f; // Radio de rueda (44mm / 2) en cm
+static const float L = 5.0f; // Semieje / distancia al centro en cm
 
 typedef struct {
     float x; // cm
@@ -19,7 +19,7 @@ typedef struct {
 
 typedef struct {
     float v; // cm/s
-    float w; // cm/s
+    float w; // rad/s
 } VelocidadesChasis;
 
 typedef enum {

@@ -9,9 +9,13 @@ INCLUDES += -I../shared/libs/as5600/source
 INCLUDES += -I../shared/layer3_app
 INCLUDES += -I../shared/layer3_app/telemetria
 INCLUDES += -I../shared/layer3_app/tasks
+INCLUDES += -I../shared/layer3_app/cinematica
+INCLUDES += -I../shared/layer3_app/estimacion_posicion
 
 SRC += ../shared/layer3_app/tasks/main.c
 SRC += ../shared/layer3_app/tasks/sistema_base.c
+SRC += ../shared/layer3_app/cinematica/bloque_cinematica.c
+SRC += ../shared/layer3_app/estimacion_posicion/pose.c
 SRC += ../shared/layer2_drivers/driver_encoder.c
 SRC += ../shared/layer2_drivers/driver_drv8833.c
 SRC += ../shared/libs/as5600/source/driver_as5600.c
