@@ -22,8 +22,9 @@ static void control_polar(Posicion e, float *v_out, float *w_out){
     float alpha = atan2f(e.y, e.x);
     
     // Se asegura de que de la vuelta más corta
-    if(e.theta>M_PI) e.theta -= 2.0F*M_PI;
-    if(e.theta<=-M_PI) e.theta += 2.0F*M_PI;
+    const float pi = 3.14159265359f;
+    if(e.theta>pi) e.theta -= 2.0f*pi;
+    if(e.theta<=-pi) e.theta += 2.0f*pi;
 
     float beta  = e.theta - alpha;
     
