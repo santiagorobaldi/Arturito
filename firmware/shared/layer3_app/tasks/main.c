@@ -1,14 +1,19 @@
 #include "sistema_base.h"
 #include "FreeRTOS.h"
 #include "driver_encoder.h"
+#include "hal_time.h"
 #include "task.h"
 #include <string.h>
 #include <stdio.h>
 #include "hal_i2c.h"
 #include "driver_drv8833.h"
+#include "semphr.h"
+
+SemaphoreHandle_t sem;
 
 void taskTestEncoder(void *params)
 {
+    xSemaphoreTake(sem, portMAX_DELAY);
     if (!hal_i2c_init(HAL_I2C_BUS_A))
         supervisora_log("Error init BUS_I2C0");
     if (!hal_i2c_init(HAL_I2C_BUS_B))
@@ -34,9 +39,8 @@ void taskTestEncoder(void *params)
 
     while (1)
     {
-        antTick = ;
-        a
-            errorIzq = 0;
+        antTick = hal_time_us();
+        errorIzq = 0;
         errorDer = 0;
         if (encoder_get_angle_rad(ENC_IZQ, &enc_izq))
         {
@@ -69,55 +73,59 @@ void taskTestEncoder(void *params)
             snprintf(linea, sizeof(linea), "Lectura Encoder: Der= %.1f", enc_der);
             supervisora_log(linea);
         }
-        dspTick = xTaskGetTickCount();
-        sprintf(linea, sizeof(linea), "Tiempo que tardo wacho: %f", )
-            vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
+        dspTick = hal_time_us();
+        snprintf(linea, sizeof(linea), "Tiempo que tardo wacho: %d", (dspTick - antTick));
+        supervisora_log(linea);
+        vTaskDelayUntil(&ultimaActivacion, pdMS_TO_TICKS(100));
     }
 }
 
-void taskTestMotores(void * params){
+void taskTestMotores(void *params)
+{
 
+    xSemaphoreTake(sem, portMAX_DELAY);
     drv8833_init();
     drv8833_set_pwm(MOTOR_A, 0);
     drv8833_set_pwm(MOTOR_B, 0);
 
-    while (1){
-        //Avanzar 3s
+    while (1)
+    {
+        // Avanzar 3s
         drv8833_set_pwm(MOTOR_A, 40);
         drv8833_set_pwm(MOTOR_B, 40);
         vTaskDelay(pdMS_TO_TICKS(3000));
 
-        //Frenar 1s
+        // Frenar 1s
         drv8833_set_pwm(MOTOR_A, 0);
         drv8833_set_pwm(MOTOR_B, 0);
         vTaskDelay(pdMS_TO_TICKS(1000));
 
-        //Retroceder 3s
+        // Retroceder 3s
         drv8833_set_pwm(MOTOR_A, -40);
         drv8833_set_pwm(MOTOR_B, -40);
         vTaskDelay(pdMS_TO_TICKS(3000));
 
-        //Frenar 1s
+        // Frenar 1s
         drv8833_set_pwm(MOTOR_A, 0);
         drv8833_set_pwm(MOTOR_B, 0);
         vTaskDelay(pdMS_TO_TICKS(1000));
 
-        //Girar Izq 2s
+        // Girar Izq 2s
         drv8833_set_pwm(MOTOR_A, -40);
         drv8833_set_pwm(MOTOR_B, 40);
         vTaskDelay(pdMS_TO_TICKS(2000));
 
-        //Frenar 1s
+        // Frenar 1s
         drv8833_set_pwm(MOTOR_A, 0);
         drv8833_set_pwm(MOTOR_B, 0);
         vTaskDelay(pdMS_TO_TICKS(1000));
 
-        //Girar Der 2s
+        // Girar Der 2s
         drv8833_set_pwm(MOTOR_A, 40);
         drv8833_set_pwm(MOTOR_B, -40);
         vTaskDelay(pdMS_TO_TICKS(2000));
 
-        //Frenar 1s
+        // Frenar 1s
         drv8833_set_pwm(MOTOR_A, 0);
         drv8833_set_pwm(MOTOR_B, 0);
         vTaskDelay(pdMS_TO_TICKS(1000));
@@ -130,6 +138,8 @@ void app_init(void)
     {
         return;
     }
+
+    sem = xSemaphoreCreateCounting(2, 0);
 
     BaseType_t ok_encoder = xTaskCreate(
         taskTestEncoder,
@@ -145,8 +155,7 @@ void app_init(void)
         256,
         NULL,
         1,
-        NULL
-    );
+        NULL);
 }
 
 void app_update(void)
