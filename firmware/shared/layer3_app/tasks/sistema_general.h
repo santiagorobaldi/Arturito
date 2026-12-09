@@ -16,12 +16,12 @@
 
 typedef struct {
     QueueHandle_t q_vel_ref;
-    QueueHandle_t q_pose;
+    QueueHandle_t q_pos;
 } Rap_params_t;
 
 typedef struct {
     QueueHandle_t q_vel_ref;
-    QueueHandle_t q_pose;
+    QueueHandle_t q_pos;
 } Med_params_t;
 
 

@@ -1,5 +1,6 @@
 #include "sistema_general.h"
 #include "task_rapida.c"
+#include "task_media.c"
 
 static Rap_params_t rap_params = {0};
 static Med_params_t med_params = {0};

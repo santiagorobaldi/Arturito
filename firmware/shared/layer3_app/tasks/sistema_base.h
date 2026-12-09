@@ -63,7 +63,7 @@ bool sistema_base_init(void);
 void sistema_base_registrar_control(TaskHandle_t h_rapida, TaskHandle_t h_media, TaskHandle_t h_generico);
 
 // API pública para que cualquier tarea envíe estado o reportes de fallo
-void supervisora_log(const char *str);
+bool supervisora_log(const char *str);
 void supervisora_reportar_error(uint8_t codigo);
 
 #endif

@@ -12,7 +12,10 @@ INCLUDES += -I../shared/layer3_app/tasks
 INCLUDES += -I../shared/layer3_app/cinematica
 INCLUDES += -I../shared/layer3_app/estimacion_posicion
 INCLUDES += -I../shared/layer3_app/traccion
+INCLUDES += -I../shared/test/traccion_prueba_escalon
 
+SRC += ../shared/test/traccion_prueba_escalon/task_pid_escalon.c
+SRC += ../shared/test/traccion_prueba_escalon/task_test_escalon.c
 SRC += ../shared/layer3_app/tasks/main.c
 SRC += ../shared/layer3_app/tasks/sistema_base.c
 SRC += ../shared/layer3_app/tasks/task_rapida.c

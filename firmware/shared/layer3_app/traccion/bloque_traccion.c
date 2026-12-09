@@ -18,13 +18,13 @@
 #define MOTOR_DER_SIGNO (-1.0f)
 
 // Parametros PI
-#define MOTOR_IZQ_K 0.2f // Unidades rad/s. La entrada es % de PWM
-#define MOTOR_DER_K 0.2f
+#define MOTOR_IZQ_K 0.1940f // Unidades rad/s. La entrada es % de PWM
+#define MOTOR_DER_K 0.1878f
 
-#define MOTOR_IZQ_TAU_LA_S 0.1f
-#define MOTOR_DER_TAU_LA_S 0.1f
+#define MOTOR_IZQ_TAU_LA_S 0.124f
+#define MOTOR_DER_TAU_LA_S 0.123f
 
-#define TAU_LC_S 0.1f
+#define TAU_LC_S 0.2f
 
 #define MOTOR_IZQ_KP (MOTOR_IZQ_TAU_LA_S / (MOTOR_IZQ_K * TAU_LC_S))
 #define MOTOR_DER_KP (MOTOR_DER_TAU_LA_S / (MOTOR_DER_K * TAU_LC_S))
@@ -32,11 +32,7 @@
 #define MOTOR_IZQ_KI (MOTOR_IZQ_KP / MOTOR_IZQ_TAU_LA_S)
 #define MOTOR_DER_KI (MOTOR_DER_KP / MOTOR_DER_TAU_LA_S)
 
-typedef struct
-{
-    float pwm_izq;
-    float pwm_der;
-} PWM_ruedas;
+
 
 static Velocidad_ruedas integral = {0};
 static Velocidad_ruedas ref_rampa = {0};
@@ -105,6 +101,13 @@ void traccion_frenar()
     drv8833_brake();
 }
 
+static PWM_ruedas ultimo_pwm = {0.0f, 0.0f};
+
+PWM_ruedas traccion_get_ultimo_pwm(void)
+{
+    return  ultimo_pwm;
+}
+
 void traccion_control_update(Velocidad_ruedas velocidad_actual, Velocidad_ruedas velocidad_referencia, float dt)
 {
     adaptar_referencia(&velocidad_referencia, dt);
@@ -118,9 +121,10 @@ void traccion_control_update(Velocidad_ruedas velocidad_actual, Velocidad_ruedas
     integral.w_der = saturar((integral.w_der + error.w_der * dt), 100.0f / MOTOR_DER_KI);
 
     PWM_ruedas salida;
-    // Se satura la salida por las dudas, pero entre la rampa, desaturación de las refs y anti-windup casi que jamás debería dar pwm>100 la salida
     salida.pwm_izq = saturar((MOTOR_IZQ_KP * error.w_izq + MOTOR_IZQ_KI * integral.w_izq), 100.0f);
     salida.pwm_der = saturar((MOTOR_DER_KP * error.w_der + MOTOR_DER_KI * integral.w_der), 100.0f);
+
+    ultimo_pwm = salida;
 
     drv8833_set_pwm(MOTOR_A, salida.pwm_izq * MOTOR_IZQ_SIGNO);
     drv8833_set_pwm(MOTOR_B, salida.pwm_der * MOTOR_DER_SIGNO);

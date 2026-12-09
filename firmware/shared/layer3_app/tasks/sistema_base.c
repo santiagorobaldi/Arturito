@@ -77,16 +77,16 @@ void sistema_base_registrar_control(TaskHandle_t h_rapida, TaskHandle_t h_media,
     sup_params.h_task_generico = h_generico;
 }
 
-void supervisora_log(const char *str)
+bool supervisora_log(const char *str)
 {
-    if (str == NULL || sup_params.q_entrada == NULL) return;
+    if (str == NULL || sup_params.q_entrada == NULL) return false;
 
     Sup_msg_t msg = {0};
     msg.tipo = MSG_LOG_STR;
     strncpy(msg.payload.texto, str, SUP_MSG_MAX_LEN - 1U);
     msg.payload.texto[SUP_MSG_MAX_LEN - 1U] = '\0';
 
-    xQueueSend(sup_params.q_entrada, &msg, 0);
+    return ((xQueueSend(sup_params.q_entrada, &msg, 0)) == pdTRUE);
 }
 
 void supervisora_reportar_error(uint8_t codigo)

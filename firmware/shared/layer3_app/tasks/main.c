@@ -1,10 +1,10 @@
 #include "sistema_base.h"
-#include "task_rapida.h"
 #include "bloque_traccion.h"
 #include "driver_encoder.h"
 #include "hal_i2c.h"
 #include "hal_telemetry.h"
 #include "hal_time.h"
+#include "task_pid_escalon.h"
 
 void app_init(void)
 {
@@ -27,7 +27,7 @@ void app_init(void)
     }
 
     TaskHandle_t h_rapida = NULL;
-    if (xTaskCreate(taskRapida, "Rapida", 512, NULL, 3, &h_rapida) != pdPASS) {
+    if (xTaskCreate(taskPIDEscalon, "Rapida", 512, NULL, 3, &h_rapida) != pdPASS) {
         hal_telemetry_write("Error al crear tarea Rapida");
         return;
     }
